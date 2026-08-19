@@ -172,7 +172,7 @@ namespace DoMC
                                                 }
                                                 ProgressbarStep++;
                                                 //CurrentOperation = DoMCOperation.SavingConfiguration;
-                                                CurrentContext.Configuration.SaveProcessingDataSettings();
+                                                CurrentContext.Configuration.SaveFileProcessingDataSettings();
                                                 //CurrentOperation = DoMCOperation.CompleteError;
                                                 MainController.LastCommand = typeof(DoMC.Classes.Operation.OperationsCompleteWithoutErrors);
                                                 pbStandardSum.Image = bmpCheckSign;

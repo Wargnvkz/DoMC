@@ -256,8 +256,8 @@ namespace DoMC
                     Context.Configuration.HardwareSettings.SocketsToCheck = new bool[ssf.SocketQuantity];
                     for (int i = 0; i < ssf.SocketQuantity; i++) Context.Configuration.HardwareSettings.SocketsToCheck[i] = true;
                 }
-                Context.Configuration.SaveHardwareSettings();
-                Context.Configuration.SaveReadingSocketsSettings();
+                Context.Configuration.SaveFileHardwareSettings();
+                Context.Configuration.SaveFileReadingSocketsSettings();
             }
             //FillSettingPage();
             NotifyConfigurationUpdated();
@@ -276,7 +276,7 @@ namespace DoMC
             sd.Filter = "Эталоны (*.std)|*.std|Все файлы (*.*)|*.*";
             if (sd.ShowDialog() == DialogResult.OK)
             {
-                Context.Configuration.SaveStandardSettings(sd.FileName);
+                Context.Configuration.SaveZIPStandardSettings(sd.FileName);
             }
 
         }
@@ -294,7 +294,7 @@ namespace DoMC
             od.AddExtension = true;
             if (od.ShowDialog() == DialogResult.OK)
             {
-                Context.Configuration.LoadStandardSettings(od.FileName);
+                Context.Configuration.LoadZIPStandardSettings(od.FileName);
                 FillSettingPage();
                 NotifyConfigurationUpdated();
             }
@@ -309,7 +309,7 @@ namespace DoMC
             if (gsf.ShowDialog() == DialogResult.OK)
             {
                 Context.Configuration.HardwareSettings.StandardRecalculationParameters = gsf.Value;
-                Context.Configuration.SaveHardwareSettings();
+                Context.Configuration.SaveFileHardwareSettings();
                 NotifyConfigurationUpdated();
                 //FillSettingPage();
             }
@@ -330,7 +330,7 @@ namespace DoMC
                 Context.Configuration.ReadingSocketsSettings.LCBSettings.PreformLength = ls.PreformLength;
                 Context.Configuration.ReadingSocketsSettings.LCBSettings.DelayLength = ls.DelayLength;
                 Context.Configuration.ReadingSocketsSettings.LCBSettings.LCBKoefficient = ls.LCBKoefficient;
-                Context.Configuration.SaveReadingSocketsSettings();
+                Context.Configuration.SaveFileReadingSocketsSettings();
                 NotifyConfigurationUpdated();
                 //FillSettingPage();
             }
@@ -357,7 +357,7 @@ namespace DoMC
                 if (scf.ShowDialog() == DialogResult.OK)
                 {
                     Context.Configuration.HardwareSettings.SocketsToCheck = scf.SocketIsOn;
-                    Context.Configuration.SaveHardwareSettings();
+                    Context.Configuration.SaveFileHardwareSettings();
                 }
             }
 
@@ -380,7 +380,7 @@ namespace DoMC
                     Context.Configuration.HardwareSettings.ArchiveDBConfig.LocalDBPath = dbsf.LocalDBConnectionString;
                     Context.Configuration.HardwareSettings.ArchiveDBConfig.ArchiveDBPath = dbsf.RemoteDBConnectionString;
                     Context.Configuration.HardwareSettings.Timeouts.DelayBeforeMoveDataToArchiveTimeInSeconds = dbsf.DelayBeforeMoveDataToArchive;
-                    Context.Configuration.SaveHardwareSettings();
+                    Context.Configuration.SaveFileHardwareSettings();
                     NotifyConfigurationUpdated();
                     //FillSettingPage();
                 }
@@ -408,7 +408,7 @@ namespace DoMC
                     Context.Configuration.HardwareSettings.RemoveDefectedPreformBlockConfig.CoolingBlocksQuantity = rdpsf.CoolingBlocks;
                     Context.Configuration.HardwareSettings.RemoveDefectedPreformBlockConfig.MachineNumber = rdpsf.MachineNumber;
                     Context.Configuration.HardwareSettings.RemoveDefectedPreformBlockConfig.SendBadCycleToRDPB = rdpsf.SendBadCycleToRDPB;
-                    Context.Configuration.SaveHardwareSettings();
+                    Context.Configuration.SaveFileHardwareSettings();
                     NotifyConfigurationUpdated();
                     //FillSettingPage();
                 }
@@ -430,7 +430,7 @@ namespace DoMC
             if (psf.ShowDialog() == DialogResult.OK)
             {
                 Context.Configuration.HardwareSettings.CardSocket2EquipmentSocket = psf.CardSocket2EquipmentSocket;
-                Context.Configuration.SaveHardwareSettings();
+                Context.Configuration.SaveFileHardwareSettings();
                 NotifyConfigurationUpdated();
                 //FillSettingPage(); 
             }
@@ -440,19 +440,16 @@ namespace DoMC
         string ConfigFileDialogExtentions = "Config file (*.DoMCConfig)|*.DoMCConfig";
         private void сохранитьToolStripMenuItem_Click(object sender, EventArgs e)
         {
-
             var saveDlg = new SaveFileDialog();
             saveDlg.Filter = ConfigFileDialogExtentions;
             if (saveDlg.ShowDialog() == DialogResult.OK)
             {
-                Context.Configuration.SaveAllConfiguration(saveDlg.FileName);
+                Context.Configuration.SaveZIPAllConfiguration(saveDlg.FileName);
             }
-
         }
 
         private void загрузитьToolStripMenuItem_Click(object sender, EventArgs e)
         {
-
             var openDlg = new OpenFileDialog();
             openDlg.Filter = ConfigFileDialogExtentions;
             if (openDlg.ShowDialog() == DialogResult.OK)
@@ -460,8 +457,8 @@ namespace DoMC
                 try
                 {
                     this.Cursor = Cursors.WaitCursor;
-                    Context.Configuration.LoadConfiguration(openDlg.FileName);
-                    Context.Configuration.SaveAllConfiguration();
+                    Context.Configuration.LoadZIPConfiguration(openDlg.FileName);
+                    Context.Configuration.SaveFileAllConfiguration();
                     NotifyConfigurationUpdated();
                     FillSettingPage();
                 }

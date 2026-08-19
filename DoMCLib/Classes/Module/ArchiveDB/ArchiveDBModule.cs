@@ -43,7 +43,8 @@ namespace DoMCLib.Classes.Module.ArchiveDB
             if (Name == DoMCApplicationContext.ConfigurationUpdateEventName)
             {
                 var cfg = data as ApplicationConfiguration;
-                await SetConfigurationAsync(cfg.HardwareSettings.ArchiveDBConfig);
+                if (cfg != null && cfg.HardwareSettings != null && cfg.HardwareSettings.ArchiveDBConfig != null)
+                    await SetConfigurationAsync(cfg.HardwareSettings.ArchiveDBConfig);
             }
         }
 

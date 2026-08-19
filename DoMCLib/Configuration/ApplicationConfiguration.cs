@@ -39,7 +39,7 @@ namespace DoMCLib.Configuration
 
         }
 
-        public void LoadConfiguration(string filename = null)
+        public bool LoadZIPConfiguration(string filename = null)
         {
             if (String.IsNullOrEmpty(filename)) filename = ConfigurationFilePath;
             if (File.Exists(ConfigurationFilePath))
@@ -59,6 +59,7 @@ namespace DoMCLib.Configuration
                         HardwareSettings = ReadZipEntry<HardwareSettings>(archive, HardwareSettingsFile) ?? new HardwareSettings();
                         ReadingSocketsSettings = ReadZipEntry<ReadingSocketsSettings>(archive, ReadingSocketsSettingsFile) ?? new ReadingSocketsSettings(96);
                         ProcessingDataSettings = ReadZipEntry<ProcessingDataSettings>(archive, ProcessingDataSettingsFile) ?? new ProcessingDataSettings(96);
+                        return true;
                     }
                 }
                 catch (FileNotFoundException ex)
@@ -66,9 +67,29 @@ namespace DoMCLib.Configuration
                     HardwareSettings = new HardwareSettings();
                     ReadingSocketsSettings = new ReadingSocketsSettings(96);
                     ProcessingDataSettings = new ProcessingDataSettings(96);
-                    SaveAllConfiguration(filename);
+                    SaveZIPAllConfiguration(filename);
+                    return false;
                 }
             }
+            return false;
+        }
+        public void LoadFileConfiguration()
+        {
+            try
+            {
+                HardwareSettings = ReadFile<HardwareSettings>(HardwareSettingsFile) ?? new HardwareSettings();
+                ReadingSocketsSettings = ReadFile<ReadingSocketsSettings>(ReadingSocketsSettingsFile) ?? new ReadingSocketsSettings(96);
+                ProcessingDataSettings = ReadFile<ProcessingDataSettings>(ProcessingDataSettingsFile) ?? new ProcessingDataSettings(96);
+
+            }
+            catch (FileNotFoundException ex)
+            {
+                HardwareSettings = new HardwareSettings();
+                ReadingSocketsSettings = new ReadingSocketsSettings(96);
+                ProcessingDataSettings = new ProcessingDataSettings(96);
+                SaveFileAllConfiguration();
+            }
+
         }
 
         private void MigrateData(int oldVersion, int newVersion)
@@ -130,43 +151,108 @@ namespace DoMCLib.Configuration
             return default;
         }
 
-        public void SaveReadingSocketsSettings(string filename = null)
+        public void SaveZIPReadingSocketsSettings(string filename = null)
         {
             if (String.IsNullOrEmpty(filename)) filename = ConfigurationFilePath;
 
             UpdateZipEntry(filename, ReadingSocketsSettingsFile, ReadingSocketsSettings);
         }
 
-        public void SaveProcessingDataSettings(string filename = null)
+        public void SaveZIPProcessingDataSettings(string filename = null)
         {
             if (String.IsNullOrEmpty(filename)) filename = ConfigurationFilePath;
 
             UpdateZipEntry(filename, ProcessingDataSettingsFile, ProcessingDataSettings);
         }
-        public void SaveHardwareSettings(string filename = null)
+        public void SaveZIPHardwareSettings(string filename = null)
         {
             if (String.IsNullOrEmpty(filename)) filename = ConfigurationFilePath;
 
             UpdateZipEntry(filename, HardwareSettingsFile, HardwareSettings);
         }
 
-        public void SaveAllConfiguration(string filename = null)
+        public void SaveZIPAllConfiguration(string filename = null)
         {
             if (String.IsNullOrEmpty(filename)) filename = ConfigurationFilePath;
 
-            SaveHardwareSettings(filename);
-            SaveReadingSocketsSettings(filename);
-            SaveProcessingDataSettings(filename);
+            SaveZIPHardwareSettings(filename);
+            SaveZIPReadingSocketsSettings(filename);
+            SaveZIPProcessingDataSettings(filename);
             UpdateZipEntry(filename, "metadata.json", new { FileVersion = CurrentFileVersion.ToString(), LastUpdate = DateTime.UtcNow });
         }
 
-        public void SaveStandardSettings(string filename)
+        public void SaveZIPStandardSettings(string filename)
         {
-            SaveReadingSocketsSettings(filename);
-            SaveProcessingDataSettings(filename);
+            SaveZIPReadingSocketsSettings(filename);
+            SaveZIPProcessingDataSettings(filename);
         }
 
-        public void LoadStandardSettings(string filename)
+
+        /// <summary>
+        /// Обновление файла конфигурации с сериализацией данных в JSON. С защитой от внезапного выключения питания. Сначала создается временный файл, затем он переименовывается в основной файл.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="filename"></param>
+        /// <param name="data"></param>
+        public static void UpdateFile<T>(string filename, T data)
+        {
+            //создаем временный файл
+            string tempFile = filename + ".tmp";
+            var json = JsonConvert.SerializeObject(data);
+            using (StreamWriter writer = new StreamWriter(tempFile))
+            {
+                writer.Write(json);
+            }
+            // если старый файл есть, то заменяем старый файл на новый, или, если нет, переименовываем временный файл в основной
+            if (File.Exists(filename))
+            {
+                File.Replace(tempFile, filename, null);
+            }
+            else
+            {
+                File.Move(tempFile, filename);
+            }
+        }
+
+        public static T? ReadFile<T>(string filename)
+        {
+            if (File.Exists(filename))
+            {
+                using (StreamReader reader = new StreamReader(filename))
+                {
+                    var json = reader.ReadToEnd();
+                    return JsonConvert.DeserializeObject<T>(json, new JsonSerializerSettings
+                    {
+                        MissingMemberHandling = MissingMemberHandling.Ignore,
+                        NullValueHandling = NullValueHandling.Include
+                    });
+                }
+            }
+            return default;
+        }
+
+        public void SaveFileReadingSocketsSettings()
+        {
+            UpdateFile(ReadingSocketsSettingsFile, ReadingSocketsSettings);
+        }
+
+        public void SaveFileProcessingDataSettings()
+        {
+            UpdateFile(ProcessingDataSettingsFile, ProcessingDataSettings);
+        }
+        public void SaveFileHardwareSettings()
+        {
+            UpdateFile(HardwareSettingsFile, HardwareSettings);
+        }
+
+        public void SaveFileAllConfiguration()
+        {
+            SaveFileHardwareSettings();
+            SaveFileReadingSocketsSettings();
+            SaveFileProcessingDataSettings();
+        }
+
+        public void LoadZIPStandardSettings(string filename)
         {
             if (File.Exists(filename))
             {
@@ -182,11 +268,10 @@ namespace DoMCLib.Configuration
                 {
                     ReadingSocketsSettings = new ReadingSocketsSettings(96);
                     ProcessingDataSettings = new ProcessingDataSettings(96);
-                    SaveAllConfiguration();
+                    SaveFileAllConfiguration();
                 }
             }
         }
-
 
         public void SetCheckCard(int CardNumber, bool IsCardChecking)
         {

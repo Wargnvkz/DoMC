@@ -169,7 +169,7 @@ namespace DoMC.Forms
                 {
                     case DefectMethod.CheckBySettings:
                         {
-                            ImageProcessResult = DoMCLib.Tools.ImageTools.CheckIfSocketGood(ImageToDraw, StandardImageToDraw, ImageProcessParameters);
+                            ImageProcessResult = DoMCLib.Tools.ImageTools.CheckIfSocketGood(ImageToDraw, StandardImageToDraw, ImageProcessParameters, new DoMCLib.LibLoggerAdditionalInfo() { SocketNumber = -1, IsWorkingMode = false, AdditionalInfo = "" });
 
                             isSocketGood = ImageProcessResult.IsSocketGood;
                             if (isSocketGood)
@@ -187,7 +187,7 @@ namespace DoMC.Forms
                         break;
                     case DefectMethod.PlainDifference:
                         {
-                            ImageProcessResult = DoMCLib.Tools.ImageTools.CheckIfSocketGood(ImageToDraw, StandardImageToDraw, ImageProcessParameters);
+                            ImageProcessResult = DoMCLib.Tools.ImageTools.CheckIfSocketGood(ImageToDraw, StandardImageToDraw, ImageProcessParameters, new DoMCLib.LibLoggerAdditionalInfo() { SocketNumber = -1, IsWorkingMode = false, AdditionalInfo = "" });
 
                             isSocketGood = ImageProcessResult.IsSocketGood;
                             if (isSocketGood)

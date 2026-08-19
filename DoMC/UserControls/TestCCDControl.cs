@@ -569,7 +569,7 @@ namespace DoMC.Forms
 
                     try
                     {
-                        var SocketCheckResults = ImageTools.CheckIfSocketGood(TestReadImage, TestStandardImage, ipp);
+                        var SocketCheckResults = ImageTools.CheckIfSocketGood(TestReadImage, TestStandardImage, ipp, new DoMCLib.LibLoggerAdditionalInfo() { SocketNumber = socketnumber, IsWorkingMode = false, AdditionalInfo = "" });
                         if (!SocketCheckResults.IsSocketGood || showMaxDevPoint)
                             TestBmpDiffImage = ImageTools.DrawImage(TestDiffImage, invertColors, SocketCheckResults.MaxDeviationPoint);
                         else
@@ -908,7 +908,7 @@ namespace DoMC.Forms
                         else
                         {
                             SocketCheckResults[i] =
-                                    ImageTools.CheckIfSocketGood(AllImages[i], CurrentContext.Configuration.ProcessingDataSettings.CCDSocketStandardsImage[i].StandardImage, CurrentContext.Configuration.ReadingSocketsSettings.CCDSocketParameters[i].ImageCheckingParameters);
+                                    ImageTools.CheckIfSocketGood(AllImages[i], CurrentContext.Configuration.ProcessingDataSettings.CCDSocketStandardsImage[i].StandardImage, CurrentContext.Configuration.ReadingSocketsSettings.CCDSocketParameters[i].ImageCheckingParameters, new DoMCLib.LibLoggerAdditionalInfo() { SocketNumber = i, IsWorkingMode = false, AdditionalInfo = "" });
                             if (SocketCheckResults[i].IsSocketGood)
                             {
                                 IsSocketsReadAndGood[i] = 1;

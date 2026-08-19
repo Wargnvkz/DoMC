@@ -1107,7 +1107,7 @@ namespace DoMCLib.Tools
             return r;
         }
 
-        public static ImageProcessResult CheckIfSocketGood(short[,] Current, short[,] StandardImage, ImageProcessParameters ipp)
+        public static ImageProcessResult CheckIfSocketGood(short[,] Current, short[,] StandardImage, ImageProcessParameters ipp, LibLoggerAdditionalInfo info)
         {
             var result = new ImageProcessResult();
             result.IsSocketGood = true;
@@ -1122,7 +1122,7 @@ namespace DoMCLib.Tools
                     for (int i = 0; i < ipp.Decisions.Length; i++)
                     {
 
-                        var imgres = ipp.Decisions[i].IsImageGood(StandardImage, Current, ipp, out short[,] resImg, out Point? maxCoord);
+                        var imgres = ipp.Decisions[i].IsImageGood(StandardImage, Current, ipp, out short[,] resImg, out Point? maxCoord, new LibLoggerAdditionalInfo() { SocketNumber = info?.SocketNumber ?? 0, DecisionIndex = i, IsWorkingMode = info?.IsWorkingMode ?? false, AdditionalInfo = info?.AdditionalInfo ?? "" });
                         if (!imgres)
                         {
                             result.IsSocketGood = false;
@@ -1132,11 +1132,13 @@ namespace DoMCLib.Tools
                         if (i == 0) result.ResultImage = resImg;
 
                     }
+                    DoMCLibLogger.Add(DoMCModuleControl.Logging.LoggerLevel.FullDetailedInformation, "Принятие решения. " + (info != null ? $"Гнездо: {info.SocketNumber}" : "") + $" Результат: {result.IsSocketGood}");
                 }
                 catch (Exception ex)
                 {
                     result.IsExceptionWhileCalculated = true;
                     result.ExceptionMessage = ex.Message;
+                    DoMCLibLogger.Add(DoMCModuleControl.Logging.LoggerLevel.FullDetailedInformation, "Принятие решения. Ошибка. " + (info != null ? $"Гнездо: {info.SocketNumber}" : "") + $"Результат: {result.IsSocketGood}", ex);
                 }
                 return result;
             }

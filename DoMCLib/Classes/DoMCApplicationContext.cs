@@ -34,7 +34,10 @@ namespace DoMCLib.Classes
         public DoMCApplicationContext()
         {
             Configuration = new ApplicationConfiguration(FileName);
-            Configuration.LoadConfiguration();
+            if (!Configuration.LoadZIPConfiguration())
+            {
+                Configuration.LoadFileConfiguration();
+            }
             FillEquipmentSocket2CardSocket();
         }
 

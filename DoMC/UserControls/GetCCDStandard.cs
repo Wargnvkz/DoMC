@@ -177,7 +177,7 @@ namespace DoMC.UserControls
                                 var existImages = SingleSocketImages.Where(ssi => ssi != null).ToArray();
                                 var avgImg = ImageTools.CalculateAverage(existImages, CurrentContext.Configuration.HardwareSettings.ThresholdAverageToHaveImage);
                                 CurrentContext.Configuration.ProcessingDataSettings.CCDSocketStandardsImage[ChosenSocketNumber.Value - 1].StandardImage = avgImg;
-                                CurrentContext.Configuration.SaveProcessingDataSettings();
+                                CurrentContext.Configuration.SaveFileProcessingDataSettings();
                             }
                         }
                     }
@@ -283,7 +283,7 @@ namespace DoMC.UserControls
                                 }
                                 ProgressbarStep++;
                                 //CurrentOperation = DoMCOperation.SavingConfiguration;
-                                CurrentContext.Configuration.SaveProcessingDataSettings();
+                                CurrentContext.Configuration.SaveFileProcessingDataSettings();
                                 //CurrentOperation = DoMCOperation.CompleteError;
                                 MainController.LastCommand = typeof(DoMC.Classes.Operation.OperationsCompleteWithoutErrors);
                             }
@@ -308,7 +308,7 @@ namespace DoMC.UserControls
 
             var avgImg = ImageTools.CalculateAverage(SingleSocketImages, CurrentContext.Configuration.HardwareSettings.ThresholdAverageToHaveImage);
             CurrentContext.Configuration.ProcessingDataSettings.CCDSocketStandardsImage[ChosenSocketNumber.Value - 1].StandardImage = avgImg;
-            CurrentContext.Configuration.SaveProcessingDataSettings();
+            CurrentContext.Configuration.SaveFileProcessingDataSettings();
             var msbmp = ImageTools.DrawImage(avgImg, false);// invertColors);
             pbAverage.Image = msbmp;
             RenewList();

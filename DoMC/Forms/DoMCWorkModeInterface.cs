@@ -1,14 +1,10 @@
 ﻿using DoMC.Classes;
-using DoMC.Forms;
-using DoMC.Tools;
 using DoMC.UserControls;
 using DoMCForms.Classes;
 using DoMCLib.Classes;
 using DoMCLib.Classes.Configuration.CCD;
 using DoMCLib.Classes.Module.ArchiveDB;
-using DoMCLib.Classes.Module.ArchiveDB.Commands;
 using DoMCLib.Classes.Module.CCD;
-using DoMCLib.Classes.Module.CCD.Commands;
 using DoMCLib.Classes.Module.CCD.Commands.Classes;
 using DoMCLib.Classes.Module.DB;
 using DoMCLib.Classes.Module.LCB;
@@ -17,43 +13,22 @@ using DoMCLib.Classes.Module.RDPB;
 using DoMCLib.Classes.Module.RDPB.Classes;
 using DoMCLib.Configuration;
 using DoMCLib.DB;
-using DoMCLib.Exceptions;
 using DoMCLib.Tools;
 using DoMCModuleControl;
 using DoMCModuleControl.Logging;
 using DoMCModuleControl.Modules;
 using DoMCModuleControl.UI;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json.Linq;
-using System;
-using System.CodeDom;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
 using System.Data;
 using System.Diagnostics;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.IO;
-using System.IO.Pipelines;
-using System.Linq;
-using System.Net.Sockets;
-using System.Reflection;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 using WorkshopEquipmentData;
 using static DoMCLib.Classes.Module.LCB.LCBModule;
-using static DoMCModuleControl.Commands.AbstractCommandBase;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DoMC
 {
     public partial class DoMCWorkModeInterface : Form, IDoMCSettingsUpdatedProvider, IMainUserInterface
     {
-
         int CardTimeout = 30000;
         volatile bool IsConfigurationLoadedSuccessfully;
 
@@ -122,7 +97,6 @@ namespace DoMC
 
             var TotalRAM = MemoryInfo.GetAvailableRamInBytes();
             MaxNumberOfCyclesInMemory = (int)(TotalRAM * 0.7 / ((512 * 512 * 2) * 3 * 96));
-
 
             //Application.ThreadException += Application_ThreadException;
 
@@ -1393,7 +1367,7 @@ namespace DoMC
                             WorkingLog.Add(LoggerLevel.Critical, "Сохранение текущей конфигурации");
                             var savetask = new Task(() =>
                             {
-                                Context.Configuration.SaveProcessingDataSettings();
+                                Context.Configuration.SaveFileProcessingDataSettings();
                             });
                             savetask.Start();
                             lastSavedConfiguration = DateTime.Now;
@@ -1495,7 +1469,7 @@ namespace DoMC
             catch (ThreadAbortException taex)
             {
                 WorkingLog.Add(LoggerLevel.Critical, "Работа принудительно остановлена. Сохранение текущей конфигурации");
-                Context.Configuration.SaveProcessingDataSettings();
+                Context.Configuration.SaveFileProcessingDataSettings();
             }
             catch (Exception ex)
             {
@@ -1599,7 +1573,7 @@ namespace DoMC
             od.AddExtension = true;
             if (od.ShowDialog() == DialogResult.OK)
             {
-                Context.Configuration.LoadStandardSettings(od.FileName);
+                Context.Configuration.LoadZIPStandardSettings(od.FileName);
                 SetWindowStandardTitle(od.FileName);
             }
         }
@@ -1786,7 +1760,7 @@ namespace DoMC
         {
 
             lbCurrentStatuses.Items.Clear();
-            if (LCBStatus.TimeOfLCBSynchrosignal==DateTime.MinValue)
+            if (LCBStatus.TimeOfLCBSynchrosignal == DateTime.MinValue)
             {
                 lbCurrentStatuses.Items.Add($"Время последнего синхросигнала: не получен");
             }
@@ -2046,7 +2020,7 @@ namespace DoMC
             sd.Filter = "Эталоны (*.std)|*.std|Все файлы (*.*)|*.*";
             if (sd.ShowDialog() == DialogResult.OK)
             {
-                Context.Configuration.SaveStandardSettings(sd.FileName);
+                Context.Configuration.SaveZIPStandardSettings(sd.FileName);
                 SetWindowStandardTitle(sd.FileName);
             }
 
@@ -2076,7 +2050,7 @@ namespace DoMC
             if (form.ShowDialog() == DialogResult.OK)
             {
                 Context.Configuration.ReadingSocketsSettings.CCDSocketParameters = form.SocketParameters.CloneParameters();
-                Context.Configuration.SaveReadingSocketsSettings();
+                Context.Configuration.SaveFileReadingSocketsSettings();
                 NotifyConfigurationUpdated();
             }
 
@@ -2141,7 +2115,7 @@ namespace DoMC
                         var result = DoMCLib.Tools.ImageTools.CheckIfSocketGood(
                             CurrentCycleCCD.CurrentImages[EquipmentSocketNumber],
                             Context.Configuration.ProcessingDataSettings.CCDSocketStandardsImage[EquipmentSocketNumber].StandardImage,
-                            Context.Configuration.ReadingSocketsSettings.CCDSocketParameters[EquipmentSocketNumber].ImageCheckingParameters);
+                            Context.Configuration.ReadingSocketsSettings.CCDSocketParameters[EquipmentSocketNumber].ImageCheckingParameters, new DoMCLib.LibLoggerAdditionalInfo() { SocketNumber = EquipmentSocketNumber, IsWorkingMode = WorkingProcessController.IsRunning, AdditionalInfo = "" });
 
                         CurrentCycleCCD.Average = result.Average;
                         CurrentCycleCCD.IsSocketGood[EquipmentSocketNumber] = result.IsSocketGood;

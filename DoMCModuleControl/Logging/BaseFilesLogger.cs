@@ -100,11 +100,7 @@ namespace DoMCModuleControl.Logging
                 var msg = sb.ToString();
                 lock (MessagesOfModule)
                 {
-                    if (!MessagesOfModule.ContainsKey(Module))
-                    {
-                        MessagesOfModule.TryAdd(Module, new ConcurrentQueue<string>());
-                    }
-                    MessagesOfModule[Module].Enqueue(msg);
+                    MessagesOfModule.GetOrAdd(Module, _ => new ConcurrentQueue<string>()).Enqueue(msg);
                     AllMessages.Enqueue($"[{Module}] {msg}");
                 }
             }
@@ -168,7 +164,10 @@ namespace DoMCModuleControl.Logging
             catch (Exception ex)
             {
                 ExternalLogger?.Add(LoggerLevel.Critical, $"Ошибка при записи сообщения:{ex.Message} {ex.StackTrace}");
-                MessagesOfModule.Clear();
+                foreach(var queue in MessagesOfModule.Values)
+                {
+                    queue.Clear();
+                }
             }
         }
 

@@ -1,8 +1,11 @@
+using DoMC.Diagnostics;
+using DoMC.Tools;
 using DoMCLib.Classes;
 using DoMCLib.Classes.Module.API;
 using DoMCModuleControl;
 using DoMCModuleControl.External;
 using DoMCModuleControl.Logging;
+using System.Configuration;
 using System.Diagnostics;
 using System.Management;
 using System.Runtime.InteropServices;
@@ -97,15 +100,24 @@ namespace DoMC
                     Microsoft.Win32.SystemEvents.SessionEnding += SystemEvents_SessionEnding;
                     Microsoft.Win32.SystemEvents.PowerModeChanged += SystemEvents_PowerModeChanged;
                     AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+                    TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
 
                     Context = new DoMCLib.Classes.DoMCApplicationContext();
                     appLogger.AddMessage(AppLogSectionName, "  Загрузка конфигурации");
-                    Context.Configuration.LoadConfiguration();
+                    if (!Context.Configuration.LoadZIPConfiguration())
+                    {
+                        Context.Configuration.LoadFileConfiguration();
+                    }
                     //Загружаем библиотеки, чтобы они были в памяти для дальнейшего поиска
                     appLogger.AddMessage(AppLogSectionName, "  Загрузка загрузка библиотек");
                     AssemblyLoader.LoadAssembliesFromPath(".");
                     appLogger.AddMessage(AppLogSectionName, "  Регистрация команд модулей");
                     Controller = MainController.LoadDLLModulesAndRegisterCommands(Context);
+
+
+                    DoMCLib.DoMCLibLogger.GetLoggerFromController(Controller);
+                    DoMCLib.DoMCLibLogger.Add(LoggerLevel.FullDetailedInformation, "---- Запуск программы ----");
+                    UIDiagnostics.Initialize(Controller);
                 }
                 catch (Exception ex)
                 {
@@ -135,15 +147,19 @@ namespace DoMC
                 new DoMCLib.Classes.Module.API.Commands.StartRESTAPIServerCommand(Controller, Controller.GetModule(typeof(APIModule))).ExecuteCommandAsync().FireAndForget();
                 //APIModule
                 appLogger.AddMessage(AppLogSectionName, "Показываем основную форму и запускаем приложение");
+
                 Application.Run(mainForm);
                 timer.Stop();
                 appLogger.AddMessage(AppLogSectionName, "Закрыт главный интерфейс.");
                 appLogger.AddMessage(AppLogSectionName, "Останавливаем сервер REST API");
                 new DoMCLib.Classes.Module.API.Commands.StopRESTAPIServerCommand(Controller, Controller.GetModule(typeof(APIModule))).ExecuteCommandAsync().FireAndForget();
                 appLogger.AddMessage(AppLogSectionName, "---- Выход из программы ----");
+                DoMCLib.DoMCLibLogger.Add(LoggerLevel.FullDetailedInformation, "---- Выход из программы ----");
 
             }
         }
+
+
         private static (List<Process> watchDogs, List<Process> Interfaces) GetRunApplication()
         {
             var currentProcess = Process.GetCurrentProcess();
@@ -216,6 +232,10 @@ namespace DoMC
         {
             appLogger.AddMessage(AppLogSectionName, $"Ошибка при запуске программы. {e.Exception.Message} {e.Exception.StackTrace}");
             DoMCForms.Dialogs.DisplayMessage.Show(e.Exception.Message, "Ошибка  в программе");
+        }
+        private static void TaskScheduler_UnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+        {
+            appLogger.AddMessage(AppLogSectionName, $"Необработанное исключение в задаче. {e.Exception.Message} {e.Exception.StackTrace}");
         }
 
         static void ShowSplash()
