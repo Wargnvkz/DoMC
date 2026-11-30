@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
@@ -79,16 +80,47 @@ namespace DoMCLib.Configuration
             try
             {
                 HardwareSettings = ReadFile<HardwareSettings>(HardwareSettingsFile) ?? new HardwareSettings();
-                ReadingSocketsSettings = ReadFile<ReadingSocketsSettings>(ReadingSocketsSettingsFile) ?? new ReadingSocketsSettings(96);
-                ProcessingDataSettings = ReadFile<ProcessingDataSettings>(ProcessingDataSettingsFile) ?? new ProcessingDataSettings(96);
 
             }
             catch (FileNotFoundException ex)
             {
                 HardwareSettings = new HardwareSettings();
+                SaveFileAllConfiguration();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Ошибка при чтении файла {HardwareSettingsFile}", ex);
+            }
+
+            try
+            {
+                ReadingSocketsSettings = ReadFile<ReadingSocketsSettings>(ReadingSocketsSettingsFile) ?? new ReadingSocketsSettings(96);
+
+            }
+            catch (FileNotFoundException ex)
+            {
                 ReadingSocketsSettings = new ReadingSocketsSettings(96);
+                SaveFileAllConfiguration();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Ошибка при чтении файла {ReadingSocketsSettingsFile}", ex);
+            }
+
+
+            try
+            {
+                ProcessingDataSettings = ReadFile<ProcessingDataSettings>(ProcessingDataSettingsFile) ?? new ProcessingDataSettings(96);
+
+            }
+            catch (FileNotFoundException ex)
+            {
                 ProcessingDataSettings = new ProcessingDataSettings(96);
                 SaveFileAllConfiguration();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Ошибка при чтении файла {ProcessingDataSettingsFile}", ex);
             }
 
         }
