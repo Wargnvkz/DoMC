@@ -6,10 +6,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics.X86;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,6 +24,8 @@ namespace DoMCLib.Tools
         public static readonly int Height = 512;
         public static readonly int BytePerPixel = 2;
         private static int Size = Width * Height * BytePerPixel;
+        public static Color[] baseColors = new Color[] { Color.Cyan, Color.Green, Color.Black, Color.DarkRed, Color.Yellow };
+
 
         //[y,x]
         public static byte[] ImageToArray(short[,] image)
@@ -119,7 +123,7 @@ namespace DoMCLib.Tools
             return output.ToArray();
         }
 
-        public static Bitmap? DrawImage(short[,] image, bool invert = false,
+        private static Bitmap? DrawImage(short[,] image, bool invert = false,
             Point? BadPoint = null, Rectangle? CheckArea = null)
         {
             if (image == null)
@@ -230,6 +234,168 @@ namespace DoMCLib.Tools
             return bmp;
 
         }
+        /// <summary>
+        /// Рендерит массив short[,] в Bitmap с динамической палитрой
+        /// </summary>
+        /// <param name="data">Двумерный массив данных 512x512</param>
+        /// <param name="gradientSteps">Количество цветов в градиенте (минимум 2) от отрицательного к положительному</param>
+        public static Bitmap? DrawImageColorful(short[,] data, Color[] baseColors, int gradientSteps)
+        {
+            if (data == null)
+                return null;
+            int height = data.GetLength(0);
+            int width = data.GetLength(1);
+
+            /*
+            // 1. Поиск Мин/Макс для нормализации
+            short minVal = short.MaxValue;
+            short maxVal = short.MinValue;
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    short v = data[y, x];
+                    if (v < minVal) minVal = v;
+                    if (v > maxVal) maxVal = v;
+                }
+            }
+
+            int range = maxVal - minVal;
+            if (range == 0) range = 1;
+            */
+            var maxAbs = data.Cast<short>().Max(d => Math.Abs(d));
+            if (maxAbs == 0) maxAbs = 1;
+
+            // 2. Генерация ЛЮБОЙ палитры на основе массива базовых цветов
+            Color[] lut = GenerateMultiColorPalette(baseColors, gradientSteps);
+
+            // 3. Быстрая отрисовка через LockBits
+            Bitmap bmp = new Bitmap(width, height, PixelFormat.Format32bppRgb);
+            BitmapData bmpData = bmp.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, bmp.PixelFormat);
+
+            int[] pixelBuffer = new int[width * height];
+            /*
+            for (int y = 0; y < height; y++)
+            {
+                int rowOffset = y * width;
+                for (int x = 0; x < width; x++)
+                {
+                    double normalized = (double)(data[y, x] - minVal) / range;
+
+                    // Находим индекс в сгенерированной таблице
+                    int colorIndex = (int)(normalized * (gradientSteps - 1));
+
+                    pixelBuffer[rowOffset + x] = lut[colorIndex].ToArgb();
+                }
+            }*/
+            for (int y = 0; y < height; y++)
+            {
+                int rowOffset = y * width;
+                for (int x = 0; x < width; x++)
+                {
+                    // 1. Твой шаг: получаем значение строго от -1.0 до 1.0
+                    double valueRGB = (double)data[y, x] / maxAbs;
+
+                    // 2. Сдвиг фиксированного диапазона [-1.0, 1.0] -> [0.0, 1.0]
+                    // При valueRGB = 0, normalized ВСЕГДА будет 0.5
+                    double normalized = (valueRGB + 1.0) / 2.0;
+
+                    // 3. Выбор цвета из палитры (при normalized = 0.5 выберет центр)
+                    int colorIndex = (int)(normalized * (gradientSteps - 1));
+
+                    pixelBuffer[rowOffset + x] = lut[colorIndex].ToArgb();
+                }
+
+            }
+            Marshal.Copy(pixelBuffer, 0, bmpData.Scan0, pixelBuffer.Length);
+            bmp.UnlockBits(bmpData);
+
+            return bmp;
+        }
+        /// <summary>
+        /// Генерирует плавную палитру из N шагов на основе массива любых базовых цветов
+        /// </summary>
+        private static Color[] GenerateMultiColorPalette(Color[] baseColors, int steps)
+        {
+            if (baseColors == null || baseColors.Length == 0)
+                throw new ArgumentException("Массив базовых цветов не может быть пустым.");
+
+            if (baseColors.Length == 1)
+            {
+                // Если передан всего 1 цвет, вся палитра будет одноцветной
+                int singleColor = (255 << 24) | (baseColors[0].R << 16) | (baseColors[0].G << 8) | baseColors[0].B;
+                Color[] singlePalette = new Color[steps];
+                Array.Fill(singlePalette, Color.FromArgb(singleColor));
+                return singlePalette;
+            }
+
+            if (steps < 2) steps = 2;
+            Color[] palette = new Color[steps];
+
+            // Сколько интервалов между базовыми цветами (например, для 5 цветов будет 4 интервала)
+            int segmentsCount = baseColors.Length - 1;
+
+            for (int i = 0; i < steps; i++)
+            {
+                // Общий прогресс по всей палитре от 0.0 до 1.0
+                double totalT = (double)i / (steps - 1);
+
+                // Определяем, в какой конкретно сегмент (между какими двумя базовыми цветами) попадает текущий шаг
+                double segmentProgress = totalT * segmentsCount;
+                int segmentIndex = (int)Math.Floor(segmentProgress);
+
+                // Защита от выхода за границы на самом последнем шаге (когда totalT == 1.0)
+                if (segmentIndex >= segmentsCount)
+                    segmentIndex = segmentsCount - 1;
+
+                // Локальный коэффициент интерполяции (от 0.0 до 1.0) строго внутри одного сегмента
+                double localT = segmentProgress - segmentIndex;
+
+                Color cStart = baseColors[segmentIndex];
+                Color cEnd = baseColors[segmentIndex + 1];
+
+                // Линейное смешивание (Lerp) для текущего сегмента
+                int r = (int)Math.Round(cStart.R * (1 - localT) + cEnd.R * localT);
+                int g = (int)Math.Round(cStart.G * (1 - localT) + cEnd.G * localT);
+                int b = (int)Math.Round(cStart.B * (1 - localT) + cEnd.B * localT);
+
+                palette[i] = Color.FromArgb(255, r, g, b);
+            }
+
+            return palette;
+        }
+        public static Bitmap DrawCheckVisuals(Bitmap? bmp, Point? BadPoint = null, Rectangle? CheckArea = null)
+        {
+            if (bmp == null)
+                return null;
+            var g = Graphics.FromImage(bmp);
+            if (BadPoint.HasValue)
+            {
+                var pen = new Pen(Color.Magenta);
+                g.DrawEllipse(pen, BadPoint.Value.X - 10, BadPoint.Value.Y - 10, 20, 20);
+            }
+            if (CheckArea.HasValue)
+            {
+                var pen = new Pen(Color.LightGray);
+                g.DrawRectangle(pen, CheckArea.Value);
+            }
+            return bmp;
+        }
+
+        public static Bitmap? DrawImage(short[,] image, bool invert = false,
+            Point? BadPoint = null, Rectangle? CheckArea = null, bool isColorful = false)
+        {
+            if (isColorful)
+            {
+                int gradientSteps = 256;
+                return DrawCheckVisuals(DrawImageColorful(image, baseColors, gradientSteps), BadPoint, CheckArea);
+            }
+            else
+            {
+                return DrawImage(image, invert, BadPoint, CheckArea);
+            }
+        }
+
 
         public static short[,] CalculateAverage(short[][,] images, short noImageIfAverageLessThan)
         {

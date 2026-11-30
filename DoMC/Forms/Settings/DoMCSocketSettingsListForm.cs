@@ -127,7 +127,7 @@ namespace DoMCLib.Forms
         {
 
             var SocketN = (int)((Control)sender).Tag;
-            var ss = new DoMCSocketSettingsForm();
+            var ss = new DoMCSocketSettingsForm(SocketN + 1);
             if (SocketConfigurations == null) throw new ArgumentNullException(nameof(SocketConfigurations));
             if (SocketConfigurations[SocketN] == null)
             {

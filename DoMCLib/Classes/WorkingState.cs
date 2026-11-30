@@ -24,6 +24,7 @@ namespace DoMCLib.Classes
         public bool IsRunning;
         public StopReason? LastStopReason;
         public List<int> CCDCardsFails;
+        public List<(int LEDLine, int CCDCard)> LEDCCDFails;
 
         private readonly SemaphoreSlim _lock = new SemaphoreSlim(1, 1);
         public int PeriodOfAveragesInHours = 12;

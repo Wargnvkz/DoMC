@@ -53,9 +53,10 @@ namespace DoMCLib.Forms
         private ComboBox[] ActionColors;
         private NumericUpDown[] ActionColorsParameters;
 
-        public DoMCImageProcessSettingsForm()
+        public DoMCImageProcessSettingsForm(int socketNumber)
         {
             InitializeComponent();
+            Text = $"Настройка обработки изображений (Гнездо {socketNumber})";
             ActionDefects = new ComboBox[] { cbActionDefect1, cbActionDefect2, cbActionDefect3, cbActionDefect4, cbActionDefect5 };
             ActionDefectsParameters = new NumericUpDown[] { nudActionDefectParameter1, nudActionDefectParameter2, nudActionDefectParameter3, nudActionDefectParameter4, nudActionDefectParameter5 };
             ActionColors = new ComboBox[] { cbActionColor1, cbActionColor2, cbActionColor3, cbActionColor4, cbActionColor5 };

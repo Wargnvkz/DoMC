@@ -55,7 +55,7 @@ namespace DoMCLib.Forms
             if (ctrl != null)
             {
                 var n = (int)ctrl.Tag;
-                var form = new DoMCImageProcessSettingsForm();
+                var form = new DoMCImageProcessSettingsForm(n + 1);
                 if (SocketParameters[n] == null) SocketParameters = new SocketParameters[Context.Configuration.HardwareSettings.SocketQuantity];
                 if (SocketParameters[n].ImageCheckingParameters == null) SocketParameters[n].ImageCheckingParameters = new ImageProcessParameters();
                 form.ImageCheckingParameters = SocketParameters[n].ImageCheckingParameters.Clone();

@@ -34,11 +34,22 @@ namespace DoMCLib.Classes
         public DoMCApplicationContext()
         {
             Configuration = new ApplicationConfiguration(FileName);
+
+        }
+        public void LoadConfiguration()
+        {
             if (!Configuration.LoadZIPConfiguration())
             {
                 Configuration.LoadFileConfiguration();
             }
             FillEquipmentSocket2CardSocket();
+        }
+        public void LoadConfiguration(string filename)
+        {
+            if (Configuration.LoadZIPConfiguration(filename))
+            {
+                FillEquipmentSocket2CardSocket();
+            }
         }
 
         public List<TCPCardSocket> GetWorkingPhysicalSocket()

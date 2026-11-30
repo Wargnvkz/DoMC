@@ -104,10 +104,7 @@ namespace DoMC
 
                     Context = new DoMCLib.Classes.DoMCApplicationContext();
                     appLogger.AddMessage(AppLogSectionName, "  Загрузка конфигурации");
-                    if (!Context.Configuration.LoadZIPConfiguration())
-                    {
-                        Context.Configuration.LoadFileConfiguration();
-                    }
+                    Context.LoadConfiguration();
                     //Загружаем библиотеки, чтобы они были в памяти для дальнейшего поиска
                     appLogger.AddMessage(AppLogSectionName, "  Загрузка загрузка библиотек");
                     AssemblyLoader.LoadAssembliesFromPath(".");

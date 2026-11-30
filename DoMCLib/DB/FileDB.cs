@@ -102,7 +102,7 @@ namespace DoMCLib.DB
                     }
                     catch (Exception ex)
                     {
-                        // логгирование
+                        WorkingLog?.Add(LoggerLevel.Critical, "Ошибка при обновлении данных. ", ex);
                     }
                 }
             });
@@ -140,8 +140,13 @@ namespace DoMCLib.DB
             if (!System.IO.Directory.Exists(directory))
                 System.IO.Directory.CreateDirectory(directory);
             List<CycleDBFileHeader> fileList = new List<CycleDBFileHeader>();
+            var options = new EnumerationOptions
+            {
+                IgnoreInaccessible = true,
+                RecurseSubdirectories = true,
 
-            var files = Directory.EnumerateFiles(directory, "*" + DBExtension, SearchOption.AllDirectories);
+            };
+            var files = Directory.EnumerateFiles(directory, "*" + DBExtension, options);
             foreach (var file in files)
                 try
                 {
@@ -370,7 +375,7 @@ namespace DoMCLib.DB
             var fromTicks = start.Ticks;
             var toTicks = end.Ticks;
 
-            var list = BoxFiles.Where(cd => cd.BoxHeader.BoxTicks >= fromTicks && cd.BoxHeader.BoxTicks <= toTicks).Select(c => 
+            var list = BoxFiles.Where(cd => cd.BoxHeader.BoxTicks >= fromTicks && cd.BoxHeader.BoxTicks <= toTicks).Select(c =>
             Box.ToDBBox(c.BoxHeader)
             ).ToList();
             return list;

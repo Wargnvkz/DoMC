@@ -65,8 +65,16 @@ namespace DoMCLib.DB
                     ConnectionStringRemote = connectionStringRemote;
                     //if (String.IsNullOrWhiteSpace(ConnectionStringRemote)) return;
                     RemoteStorage = new FileDB(ConnectionStringRemote);//new MSSQLDBStorage(ConnectionStringRemote);
-                    RemoteStorage.CheckDB(false);
-                    RemoteIsActive = true;
+                    if (RemoteStorage.CheckDB(false))
+                    {
+                        RemoteIsActive = true;
+
+                    }
+                    else
+                    {
+                        RemoteIsActive = false;
+
+                    }
                 }
                 catch
                 {
@@ -243,7 +251,7 @@ namespace DoMCLib.DB
             return IsMovingToArchive;
         }
 
-       
+
         public virtual void MoveFromLocalToRemoteWithDutyCycle(int DelayOfTransferInSeconds, int DutyCycleInSeconds, int BeforeAndAfterErrorInSeconds, CancellationToken token)
         {
             IsTerminatingMovingToArchive = false;

@@ -90,6 +90,8 @@ namespace DoMC
         //DoMCOperation CurrentOperation = DoMCOperation.Idle;
         PollingController WorkingProcessController;
         int MaxNumberOfCyclesInMemory;
+        int[] LedToCCD = new int[] { 0, 3, 1, 4, 2, 5, 6, 9, 7, 10, 8, 11 };
+
 
         public DoMCWorkModeInterface()
         {
@@ -1176,21 +1178,18 @@ namespace DoMC
                         LCBStatus.LEDStatus = new bool[12];
                     }
 
-                    var BlockLedStatus = new bool[] {
-                    LCBStatus.LEDStatus[0],
-                    LCBStatus.LEDStatus[3],
-                    LCBStatus.LEDStatus[1],
-                    LCBStatus.LEDStatus[4],
-                    LCBStatus.LEDStatus[2],
-                    LCBStatus.LEDStatus[5],
-                    LCBStatus.LEDStatus[6],
-                    LCBStatus.LEDStatus[9],
-                    LCBStatus.LEDStatus[7],
-                    LCBStatus.LEDStatus[10],
-                    LCBStatus.LEDStatus[8],
-                    LCBStatus.LEDStatus[11],
-                };
+                    var BlockLedStatus = new bool[LedToCCD.Length];
+                    for (int i = 0; i < LedToCCD.Length; i++)
+                    {
+                        BlockLedStatus[i] = LCBStatus.LEDStatus[LedToCCD[i]];
+                    }
                     LCBStatus.LEDStatus = BlockLedStatus;
+                    Context.WorkingState.LEDCCDFails = LCBStatus.LEDStatus.Select((s, i) => new
+                    {
+                        LedLine = i,
+                        CCDCard = LedToCCD[i],
+                        val = s
+                    }).Where(f => !f.val).Select(f => (f.LedLine, f.CCDCard)).ToList();
 
                     if (!Errors.CCDFrameNotReceived)
                     {
@@ -1758,7 +1757,6 @@ namespace DoMC
         }
         private void ShowCurrentErrors()
         {
-
             lbCurrentStatuses.Items.Clear();
             if (LCBStatus.TimeOfLCBSynchrosignal == DateTime.MinValue)
             {
@@ -1780,6 +1778,12 @@ namespace DoMC
             if (Context.WorkingState.IsRunning && Context.WorkingState.CCDCardsFails != null && (Errors.CCDNotRespond || Errors.NotEnoughTimeToGetCCD || Errors.CCDFrameNotReceived || Errors.CCDMemoryError))
             {
                 lbCurrentStatuses.Items.Add($"Платы c ошибками: {string.Join(", ", Context.WorkingState.CCDCardsFails.Select(c => c + 1))}");
+            }
+            if (Context.WorkingState.IsRunning && Context.WorkingState.LEDCCDFails != null && Context.WorkingState.LEDCCDFails.Any())
+            {
+                lbCurrentStatuses.Items.Add($"Ошибки светодиодов: " +
+                    $"{string.Join(", ", Context.WorkingState.LEDCCDFails.Select(f => f.LEDLine + 1))} " +
+                    $"(Платы: {string.Join(", ", Context.WorkingState.LEDCCDFails.Select(f => f.CCDCard + 1))})");
             }
         }
 

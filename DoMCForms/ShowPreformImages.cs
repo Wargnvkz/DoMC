@@ -42,6 +42,7 @@ namespace DoMCForms
 
         DefectMethod CalculationMethod = DefectMethod.CheckBySettings;
         Observer Observer;
+        private bool IsColorful = true;
 
         public ShowPreformImages()
         {
@@ -288,16 +289,16 @@ namespace DoMCForms
             var seconds = (stop - start) * 1e-4;
             lblTimeDecision.Text = seconds.ToString("F2") + " мс";
 
-            if (ImageToDraw != null) TestBmpReadImage = ImageTools.DrawImage(ImageToDraw, invertColors, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null);
-            if (StandardImageToDraw != null) TestBmpStandardImage = ImageTools.DrawImage(StandardImageToDraw, invertColors, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null);
+            if (ImageToDraw != null) TestBmpReadImage = ImageTools.DrawImage(ImageToDraw, invertColors, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null, isColorful: IsColorful);
+            if (StandardImageToDraw != null) TestBmpStandardImage = ImageTools.DrawImage(StandardImageToDraw, invertColors, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null, isColorful: IsColorful);
             if (isSocketGood)
             {
-                if (ImageToDraw != null && StandardImageToDraw != null && ImageProcessResult.ResultImage != null) TestBmpDiffImage = ImageTools.DrawImage(ImageProcessResult.ResultImage, invert: invertColors, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null);
+                if (ImageToDraw != null && StandardImageToDraw != null && ImageProcessResult.ResultImage != null) TestBmpDiffImage = ImageTools.DrawImage(ImageProcessResult.ResultImage, invert: invertColors, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null, isColorful: IsColorful);
 
             }
             else
             {
-                if (ImageToDraw != null && StandardImageToDraw != null && ImageProcessResult.ResultImage != null) TestBmpDiffImage = ImageTools.DrawImage(ImageProcessResult.ResultImage, invertColors, BadPoint: ImageProcessResult.MaxDeviationPoint, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null);
+                if (ImageToDraw != null && StandardImageToDraw != null && ImageProcessResult.ResultImage != null) TestBmpDiffImage = ImageTools.DrawImage(ImageProcessResult.ResultImage, invertColors, BadPoint: ImageProcessResult.MaxDeviationPoint, CheckArea: ShowCheckArea ? CheckArea : (Rectangle?)null, isColorful: IsColorful);
                 if (ImageProcessResult.MaxDeviationPoint != null)
                     if (cbVertical.Checked)
                     {

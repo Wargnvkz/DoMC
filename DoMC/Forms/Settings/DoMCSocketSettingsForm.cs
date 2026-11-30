@@ -12,7 +12,7 @@ namespace DoMCLib.Forms
 {
     public partial class DoMCSocketSettingsForm : Form
     {
-
+        private int SocketNumber;
         private SocketParameters _Configuration;
         public SocketParameters Configuration
         {
@@ -130,10 +130,11 @@ namespace DoMCLib.Forms
                 nudMeasureDelay.Value = value;
             }
         }
-        public DoMCSocketSettingsForm()
+        public DoMCSocketSettingsForm(int socketNumber)
         {
             InitializeComponent();
-
+            SocketNumber = socketNumber;
+            Text = $"Настройка параметров гнезда ({SocketNumber})";
         }
         public new DialogResult ShowDialog()
         {
@@ -211,7 +212,7 @@ namespace DoMCLib.Forms
         private void btnImageParameters_Click(object sender, EventArgs e)
         {
 
-            var form = new DoMCImageProcessSettingsForm();
+            var form = new DoMCImageProcessSettingsForm(SocketNumber);
             form.ImageCheckingParameters = _Configuration.ImageCheckingParameters.Clone();
             if (form.ShowDialog() == DialogResult.OK)
             {

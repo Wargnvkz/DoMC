@@ -457,8 +457,7 @@ namespace DoMC
                 try
                 {
                     this.Cursor = Cursors.WaitCursor;
-                    Context.Configuration.LoadZIPConfiguration(openDlg.FileName);
-                    Context.Configuration.SaveFileAllConfiguration();
+                    Context.LoadConfiguration(openDlg.FileName);
                     NotifyConfigurationUpdated();
                     FillSettingPage();
                 }

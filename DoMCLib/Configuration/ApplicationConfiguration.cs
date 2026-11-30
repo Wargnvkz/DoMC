@@ -42,7 +42,7 @@ namespace DoMCLib.Configuration
         public bool LoadZIPConfiguration(string filename = null)
         {
             if (String.IsNullOrEmpty(filename)) filename = ConfigurationFilePath;
-            if (File.Exists(ConfigurationFilePath))
+            if (File.Exists(filename))
             {
                 try
                 {
@@ -59,6 +59,7 @@ namespace DoMCLib.Configuration
                         HardwareSettings = ReadZipEntry<HardwareSettings>(archive, HardwareSettingsFile) ?? new HardwareSettings();
                         ReadingSocketsSettings = ReadZipEntry<ReadingSocketsSettings>(archive, ReadingSocketsSettingsFile) ?? new ReadingSocketsSettings(96);
                         ProcessingDataSettings = ReadZipEntry<ProcessingDataSettings>(archive, ProcessingDataSettingsFile) ?? new ProcessingDataSettings(96);
+                        SaveFileAllConfiguration();
                         return true;
                     }
                 }

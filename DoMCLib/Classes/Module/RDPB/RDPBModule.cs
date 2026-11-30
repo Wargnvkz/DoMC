@@ -72,6 +72,12 @@ namespace DoMCLib.Classes.Module.RDPB
             if (IsStarted) return;
 
             cancellationTokenSource = new CancellationTokenSource();
+            if (TCPClientCommandConnection != null)
+            {
+                try { TCPClientCommandConnection.Close(); } catch { }
+            }
+            TCPClientCommandConnection = new TcpSocketDevice();
+
             await TCPClientCommandConnection.ConnectAsync(remoteIP, (int)(CurrentStatus.RDPBTimeoutInns / 10000), cancellationTokenSource.Token);
 
             task = Task.Run(RDPBProcessDataThreadProc);
@@ -95,7 +101,11 @@ namespace DoMCLib.Classes.Module.RDPB
         {
             WorkingLog.Add(LoggerLevel.Critical, $"Попытка переподключения");
             WorkingLog.Add(LoggerLevel.Critical, $"Отключаем соединение");
-            TCPClientCommandConnection.Close();
+            if (TCPClientCommandConnection != null)
+            {
+                try { TCPClientCommandConnection.Close(); TCPClientCommandConnection = null; } catch { }
+            }
+            TCPClientCommandConnection = new TcpSocketDevice();
 
             for (int i = 1; i <= 5; i++)
             {
@@ -129,7 +139,7 @@ namespace DoMCLib.Classes.Module.RDPB
                 new Exception("Соединение потеряно"));
 
             // 2. закрытие
-            try { TCPClientCommandConnection?.Close(); } catch { }
+            try { TCPClientCommandConnection?.Close(); TCPClientCommandConnection = null; } catch { }
 
 
 
@@ -147,23 +157,6 @@ namespace DoMCLib.Classes.Module.RDPB
             }
 
         }
-
-        /*private bool DoConnectionNeedToRestart()
-        {
-            if (TCPClientCommandConnection?.Connected ?? false)
-            {
-                // таймаут если сообщение послано, ответ не получен и если оно послано давно
-                //var isTimeouted = CurrentStatus.LastSentTime != DateTime.MinValue && !CurrentStatus.ResponseGot && (DateTime.Now - CurrentStatus.LastSentTime) < Timeout;
-                //var isTimeouted = CurrentStatus.LastSentTime != 0 && !CurrentStatus.ResponseGot && (CurrentStatus.timer- CurrentStatus.LastSentTime) < Timeout;
-                var isTimeouted = CurrentStatus.IsTimeout;
-                if (isTimeouted) // timeout времени бракер не отвечает
-                {
-                    return true;
-                }
-                return false;
-            }
-            else return true;
-        }*/
 
         public async Task<RDPBStatus> Send(RDPBCommandType Command, CancellationToken Token, int CoolingBlocks = 0)
         {
@@ -351,6 +344,7 @@ namespace DoMCLib.Classes.Module.RDPB
                 catch (Exception ex)
                 {
                     WorkingLog?.Add(LoggerLevel.Critical, "Ошибка обработки данных бракера. ", ex);
+                    await HandleConnectionLost("Ошибка обработки данных бракера.");
                 }
             }
             WorkingLog?.Add(LoggerLevel.Critical, "Остановка потока обработки модуля бракера.");
