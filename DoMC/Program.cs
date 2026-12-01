@@ -46,7 +46,7 @@ namespace DoMC
                     var res = GetRunApplication();
                     if (res.Interfaces.Count == 0)
                     {
-                        appLogger.AddMessage(AppLogSectionName, "WatchDog: Программа завершена");
+                        appLogger.AddMessage(AppLogSectionName, "WatchDog: РџСЂРѕРіСЂР°РјРјР° Р·Р°РІРµСЂС€РµРЅР°");
                         appLogger.Flush(AppLogSectionName);
                         break;
                     }
@@ -64,7 +64,7 @@ namespace DoMC
                 SetCurrentProcessExplicitAppUserModelID("DoMC.Main");
                 // To customize application configuration such as set high DPI settings or default font,
                 // see https://aka.ms/applicationconfiguration.
-                appLogger.AddMessage(AppLogSectionName, "---- Запуск программы ----");
+                appLogger.AddMessage(AppLogSectionName, "---- Р—Р°РїСѓСЃРє РїСЂРѕРіСЂР°РјРјС‹ ----");
                 ApplicationConfiguration.Initialize();
 
                 System.Timers.Timer timer = new System.Timers.Timer(5000);
@@ -79,7 +79,7 @@ namespace DoMC
                             ProcessStartInfo psi = new ProcessStartInfo(filename);
                             psi.ArgumentList.Add(watchDogCmdLine);
                             psi.UseShellExecute = true;
-                            appLogger.AddMessage(AppLogSectionName, "Запуск watchdog");
+                            appLogger.AddMessage(AppLogSectionName, "Р—Р°РїСѓСЃРє watchdog");
                             Process.Start(psi);
                         }
                     }
@@ -87,14 +87,14 @@ namespace DoMC
                 timer.Start();
 
 
-                appLogger.AddMessage(AppLogSectionName, "Показываем экран загрузки");
+                appLogger.AddMessage(AppLogSectionName, "РџРѕРєР°Р·С‹РІР°РµРј СЌРєСЂР°РЅ Р·Р°РіСЂСѓР·РєРё");
                 splashThread = new Thread(ShowSplash);
                 splashThread.SetApartmentState(ApartmentState.STA);
                 splashThread.Start();
 
                 try
                 {
-                    //Логируем ошибки и выходы
+                    //Р›РѕРіРёСЂСѓРµРј РѕС€РёР±РєРё Рё РІС‹С…РѕРґС‹
                     Application.ThreadException += Application_ThreadException;
                     AppDomain.CurrentDomain.ProcessExit += CurrentDomain_ProcessExit;
                     Microsoft.Win32.SystemEvents.SessionEnding += SystemEvents_SessionEnding;
@@ -103,55 +103,55 @@ namespace DoMC
                     TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
 
                     Context = new DoMCLib.Classes.DoMCApplicationContext();
-                    appLogger.AddMessage(AppLogSectionName, "  Загрузка конфигурации");
+                    appLogger.AddMessage(AppLogSectionName, "  Р—Р°РіСЂСѓР·РєР° РєРѕРЅС„РёРіСѓСЂР°С†РёРё");
                     Context.LoadConfiguration();
-                    //Загружаем библиотеки, чтобы они были в памяти для дальнейшего поиска
-                    appLogger.AddMessage(AppLogSectionName, "  Загрузка загрузка библиотек");
+                    //Р—Р°РіСЂСѓР¶Р°РµРј Р±РёР±Р»РёРѕС‚РµРєРё, С‡С‚РѕР±С‹ РѕРЅРё Р±С‹Р»Рё РІ РїР°РјСЏС‚Рё РґР»СЏ РґР°Р»СЊРЅРµР№С€РµРіРѕ РїРѕРёСЃРєР°
+                    appLogger.AddMessage(AppLogSectionName, "  Р—Р°РіСЂСѓР·РєР° Р·Р°РіСЂСѓР·РєР° Р±РёР±Р»РёРѕС‚РµРє");
                     AssemblyLoader.LoadAssembliesFromPath(".");
-                    appLogger.AddMessage(AppLogSectionName, "  Регистрация команд модулей");
+                    appLogger.AddMessage(AppLogSectionName, "  Р РµРіРёСЃС‚СЂР°С†РёСЏ РєРѕРјР°РЅРґ РјРѕРґСѓР»РµР№");
                     Controller = MainController.LoadDLLModulesAndRegisterCommands(Context);
 
 
                     DoMCLib.DoMCLibLogger.GetLoggerFromController(Controller);
-                    DoMCLib.DoMCLibLogger.Add(LoggerLevel.FullDetailedInformation, "---- Запуск программы ----");
+                    DoMCLib.DoMCLibLogger.Add(LoggerLevel.FullDetailedInformation, "---- Р—Р°РїСѓСЃРє РїСЂРѕРіСЂР°РјРјС‹ ----");
                     UIDiagnostics.Initialize(Controller);
                 }
                 catch (Exception ex)
                 {
-                    appLogger.AddMessage(AppLogSectionName, $"Ошибка при запуске программы. {ex.Message} {ex.StackTrace}");
-                    DoMCForms.Dialogs.DisplayMessage.Show(ex.Message, "Ошибка  в программе");
+                    appLogger.AddMessage(AppLogSectionName, $"РћС€РёР±РєР° РїСЂРё Р·Р°РїСѓСЃРєРµ РїСЂРѕРіСЂР°РјРјС‹. {ex.Message} {ex.StackTrace}");
+                    DoMCForms.Dialogs.DisplayMessage.Show(ex.Message, "РћС€РёР±РєР°  РІ РїСЂРѕРіСЂР°РјРјРµ");
                     return;
                 }
                 finally
                 {
-                    appLogger.AddMessage(AppLogSectionName, "Закрываем экран загрузки");
+                    appLogger.AddMessage(AppLogSectionName, "Р—Р°РєСЂС‹РІР°РµРј СЌРєСЂР°РЅ Р·Р°РіСЂСѓР·РєРё");
                     CloseSplash();
                 }
 
-                appLogger.AddMessage(AppLogSectionName, "Ищем основной интерфейс");
+                appLogger.AddMessage(AppLogSectionName, "РС‰РµРј РѕСЃРЅРѕРІРЅРѕР№ РёРЅС‚РµСЂС„РµР№СЃ");
                 var mainForm = (Form)Controller.GetMainUserInterface();
                 if (mainForm == null)
                 {
-                    var errMsg = $"Ошибка. Не найден основной интерфейс программы";
+                    var errMsg = $"РћС€РёР±РєР°. РќРµ РЅР°Р№РґРµРЅ РѕСЃРЅРѕРІРЅРѕР№ РёРЅС‚РµСЂС„РµР№СЃ РїСЂРѕРіСЂР°РјРјС‹";
                     appLogger.AddMessage(AppLogSectionName, errMsg);
-                    DoMCForms.Dialogs.DisplayMessage.Show(errMsg, "Ошибка  в программе");
+                    DoMCForms.Dialogs.DisplayMessage.Show(errMsg, "РћС€РёР±РєР°  РІ РїСЂРѕРіСЂР°РјРјРµ");
                     return;
                 }
                 mainForm.Shown += (sender, args) => mainForm.Activate();
-                appLogger.AddMessage(AppLogSectionName, "Задаем конфигурацию сервера REST API");
+                appLogger.AddMessage(AppLogSectionName, "Р—Р°РґР°РµРј РєРѕРЅС„РёРіСѓСЂР°С†РёСЋ СЃРµСЂРІРµСЂР° REST API");
                 new DoMCLib.Classes.Module.API.Commands.SetContextRESTAPIServerCommand(Controller, Controller.GetModule(typeof(APIModule))).ExecuteCommandAsync(new() { context = Context, controller = Controller }).FireAndForget();
-                appLogger.AddMessage(AppLogSectionName, "Запускаем сервер REST API");
+                appLogger.AddMessage(AppLogSectionName, "Р—Р°РїСѓСЃРєР°РµРј СЃРµСЂРІРµСЂ REST API");
                 new DoMCLib.Classes.Module.API.Commands.StartRESTAPIServerCommand(Controller, Controller.GetModule(typeof(APIModule))).ExecuteCommandAsync().FireAndForget();
                 //APIModule
-                appLogger.AddMessage(AppLogSectionName, "Показываем основную форму и запускаем приложение");
+                appLogger.AddMessage(AppLogSectionName, "РџРѕРєР°Р·С‹РІР°РµРј РѕСЃРЅРѕРІРЅСѓСЋ С„РѕСЂРјСѓ Рё Р·Р°РїСѓСЃРєР°РµРј РїСЂРёР»РѕР¶РµРЅРёРµ");
 
                 Application.Run(mainForm);
                 timer.Stop();
-                appLogger.AddMessage(AppLogSectionName, "Закрыт главный интерфейс.");
-                appLogger.AddMessage(AppLogSectionName, "Останавливаем сервер REST API");
+                appLogger.AddMessage(AppLogSectionName, "Р—Р°РєСЂС‹С‚ РіР»Р°РІРЅС‹Р№ РёРЅС‚РµСЂС„РµР№СЃ.");
+                appLogger.AddMessage(AppLogSectionName, "РћСЃС‚Р°РЅР°РІР»РёРІР°РµРј СЃРµСЂРІРµСЂ REST API");
                 new DoMCLib.Classes.Module.API.Commands.StopRESTAPIServerCommand(Controller, Controller.GetModule(typeof(APIModule))).ExecuteCommandAsync().FireAndForget();
-                appLogger.AddMessage(AppLogSectionName, "---- Выход из программы ----");
-                DoMCLib.DoMCLibLogger.Add(LoggerLevel.FullDetailedInformation, "---- Выход из программы ----");
+                appLogger.AddMessage(AppLogSectionName, "---- Р’С‹С…РѕРґ РёР· РїСЂРѕРіСЂР°РјРјС‹ ----");
+                DoMCLib.DoMCLibLogger.Add(LoggerLevel.FullDetailedInformation, "---- Р’С‹С…РѕРґ РёР· РїСЂРѕРіСЂР°РјРјС‹ ----");
 
             }
         }
@@ -193,17 +193,17 @@ namespace DoMC
 
         private static void SystemEvents_PowerModeChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
         {
-            appLogger.AddMessage(AppLogSectionName, $"Изменение режима питания на {e.Mode}");
+            appLogger.AddMessage(AppLogSectionName, $"РР·РјРµРЅРµРЅРёРµ СЂРµР¶РёРјР° РїРёС‚Р°РЅРёСЏ РЅР° {e.Mode}");
         }
 
         private static void SystemEvents_SessionEnding(object sender, Microsoft.Win32.SessionEndingEventArgs e)
         {
-            appLogger.AddMessage(AppLogSectionName, $"Выход из системы: {e.Reason}");
+            appLogger.AddMessage(AppLogSectionName, $"Р’С‹С…РѕРґ РёР· СЃРёСЃС‚РµРјС‹: {e.Reason}");
         }
 
         private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
-            var errMsg = "Необработанное исключение.";
+            var errMsg = "РќРµРѕР±СЂР°Р±РѕС‚Р°РЅРЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ.";
             string? errReason;
             string? errStackTrace;
             if (e.ExceptionObject is Exception ex)
@@ -217,22 +217,22 @@ namespace DoMC
                 errReason = e.ExceptionObject.ToString();
                 appLogger.AddMessage(AppLogSectionName, $"{errMsg} Unsafe {errReason}");
             }
-            DoMCForms.Dialogs.DisplayMessage.Show(errReason ?? "", "Ошибка  в программе");
+            DoMCForms.Dialogs.DisplayMessage.Show(errReason ?? "", "РћС€РёР±РєР°  РІ РїСЂРѕРіСЂР°РјРјРµ");
         }
 
         private static void CurrentDomain_ProcessExit(object? sender, EventArgs e)
         {
-            appLogger.AddMessage(AppLogSectionName, $"Процесс завершен");
+            appLogger.AddMessage(AppLogSectionName, $"РџСЂРѕС†РµСЃСЃ Р·Р°РІРµСЂС€РµРЅ");
         }
 
         private static void Application_ThreadException(object sender, ThreadExceptionEventArgs e)
         {
-            appLogger.AddMessage(AppLogSectionName, $"Ошибка при запуске программы. {e.Exception.Message} {e.Exception.StackTrace}");
-            DoMCForms.Dialogs.DisplayMessage.Show(e.Exception.Message, "Ошибка  в программе");
+            appLogger.AddMessage(AppLogSectionName, $"РћС€РёР±РєР° РїСЂРё Р·Р°РїСѓСЃРєРµ РїСЂРѕРіСЂР°РјРјС‹. {e.Exception.Message} {e.Exception.StackTrace}");
+            DoMCForms.Dialogs.DisplayMessage.Show(e.Exception.Message, "РћС€РёР±РєР°  РІ РїСЂРѕРіСЂР°РјРјРµ");
         }
         private static void TaskScheduler_UnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
         {
-            appLogger.AddMessage(AppLogSectionName, $"Необработанное исключение в задаче. {e.Exception.Message} {e.Exception.StackTrace}");
+            appLogger.AddMessage(AppLogSectionName, $"РќРµРѕР±СЂР°Р±РѕС‚Р°РЅРЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ РІ Р·Р°РґР°С‡Рµ. {e.Exception.Message} {e.Exception.StackTrace}");
         }
 
         static void ShowSplash()
