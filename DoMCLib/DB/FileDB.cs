@@ -144,6 +144,7 @@ namespace DoMCLib.DB
             {
                 IgnoreInaccessible = true,
                 RecurseSubdirectories = true,
+                AttributesToSkip = FileAttributes.Hidden | FileAttributes.System
 
             };
             var files = Directory.EnumerateFiles(directory, "*" + DBExtension, options);
