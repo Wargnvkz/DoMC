@@ -1232,6 +1232,9 @@ namespace DoMC
                         SetStandardForAllCurrentCCDSockets(CurrentCycleCCD);
                         //Проверяем есть ли изображения и получаем среднее, если гнездо рабочее
                         var averagesOfSocketImages = CheckIfSocketsHasImageAndGetAverage(CurrentCycleCCD);
+                        WorkingLog?.Add(LoggerLevel.FullDetailedInformation,
+                            $"AVGDIAG GRAPH цикл {LCBStatus.TimeSyncSignalGotForShowInCycle:HH:mm:ss.fff}: " +
+                                string.Join(" ", averagesOfSocketImages.Select((v, i) => $"{i + 1}={v}")));
                         //Добавляем значение в буффер средних для отображения
                         Context.WorkingState.AddNewAverageOfCycle(LCBStatus.TimeSyncSignalGotForShowInCycle, averagesOfSocketImages).FireAndForget();
 
@@ -1705,13 +1708,13 @@ namespace DoMC
             var limits = Context.Configuration.ReadingSocketsSettings.CCDSocketParameters[socket - 1]?.ImageCheckingParameters?.AveragePercentageLimits;
 
             if (chAverageOfSocketByTime.InvokeRequired)
-                chAverageOfSocketByTime.Invoke(() => UpdatAvegareChart(values, stdAverage, limits));
+                chAverageOfSocketByTime.Invoke(() => UpdatAverageChart(values, stdAverage, limits));
             else
-                UpdatAvegareChart(values, stdAverage, limits);
+                UpdatAverageChart(values, stdAverage, limits);
 
         }
 
-        private void UpdatAvegareChart(List<AverageOfSocket> values, short? stdAverage, AveragePercentageLimits? limits)
+        private void UpdatAverageChart(List<AverageOfSocket> values, short? stdAverage, AveragePercentageLimits? limits)
         {
             try
             {
@@ -2119,7 +2122,7 @@ namespace DoMC
                         var result = DoMCLib.Tools.ImageTools.CheckIfSocketGood(
                             CurrentCycleCCD.CurrentImages[EquipmentSocketNumber],
                             Context.Configuration.ProcessingDataSettings.CCDSocketStandardsImage[EquipmentSocketNumber].StandardImage,
-                            Context.Configuration.ReadingSocketsSettings.CCDSocketParameters[EquipmentSocketNumber].ImageCheckingParameters, new DoMCLib.LibLoggerAdditionalInfo() { SocketNumber = EquipmentSocketNumber, IsWorkingMode = WorkingProcessController.IsRunning, AdditionalInfo = "" });
+                            Context.Configuration.ReadingSocketsSettings.CCDSocketParameters[EquipmentSocketNumber].ImageCheckingParameters, new DoMCLib.LibLoggerAdditionalInfo() { SocketNumber = EquipmentSocketNumber + 1, IsWorkingMode = WorkingProcessController.IsRunning, AdditionalInfo = "" });
 
                         CurrentCycleCCD.Average = result.Average;
                         CurrentCycleCCD.IsSocketGood[EquipmentSocketNumber] = result.IsSocketGood;

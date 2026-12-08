@@ -101,7 +101,7 @@ namespace DoMCLib.Classes
                     var cycle = AveragesOfCycles[i];
                     if (cycle.CycleTime >= from)
                     {
-                        foundRecords.Add(new AverageOfSocket() { CycleTime = cycle.CycleTime, AveragesOfSocket = cycle.AveragesOfSockets[PhysicalSocketOnMatrix - 1] });
+                        foundRecords.Add(new AverageOfSocket() { CycleTime = cycle.CycleTime, AveragesOfSocket = cycle.AveragesOfSockets[PhysicalSocketOnMatrix - 1]});
                     }
                 }
                 return foundRecords;

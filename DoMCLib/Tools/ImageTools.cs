@@ -1273,7 +1273,7 @@ namespace DoMCLib.Tools
             return r;
         }
 
-        public static ImageProcessResult CheckIfSocketGood(short[,] Current, short[,] StandardImage, ImageProcessParameters ipp, LibLoggerAdditionalInfo info)
+        public static ImageProcessResult CheckIfSocketGood(short[,] Current, short[,] StandardImage, ImageProcessParameters ipp, LibLoggerAdditionalInfo logInfo)
         {
             var result = new ImageProcessResult();
             result.IsSocketGood = true;
@@ -1288,7 +1288,7 @@ namespace DoMCLib.Tools
                     for (int i = 0; i < ipp.Decisions.Length; i++)
                     {
 
-                        var imgres = ipp.Decisions[i].IsImageGood(StandardImage, Current, ipp, out short[,] resImg, out Point? maxCoord, new LibLoggerAdditionalInfo() { SocketNumber = info?.SocketNumber ?? 0, DecisionIndex = i, IsWorkingMode = info?.IsWorkingMode ?? false, AdditionalInfo = info?.AdditionalInfo ?? "" });
+                        var imgres = ipp.Decisions[i].IsImageGood(StandardImage, Current, ipp, out short[,] resImg, out Point? maxCoord, new LibLoggerAdditionalInfo() { SocketNumber = logInfo?.SocketNumber ?? 0, DecisionIndex = i, IsWorkingMode = logInfo?.IsWorkingMode ?? false, AdditionalInfo = logInfo?.AdditionalInfo ?? "" });
                         if (!imgres)
                         {
                             result.IsSocketGood = false;
@@ -1298,13 +1298,13 @@ namespace DoMCLib.Tools
                         if (i == 0) result.ResultImage = resImg;
 
                     }
-                    DoMCLibLogger.Add(DoMCModuleControl.Logging.LoggerLevel.FullDetailedInformation, "Принятие решения. " + (info != null ? $"Гнездо: {info.SocketNumber}" : "") + $" Результат: {result.IsSocketGood}");
+                    DoMCLibLogger.Add(DoMCModuleControl.Logging.LoggerLevel.FullDetailedInformation, "Принятие решения. " + (logInfo != null ? $"Гнездо: {logInfo.SocketNumber}" : "") + $" Результат: {result.IsSocketGood}");
                 }
                 catch (Exception ex)
                 {
                     result.IsExceptionWhileCalculated = true;
                     result.ExceptionMessage = ex.Message;
-                    DoMCLibLogger.Add(DoMCModuleControl.Logging.LoggerLevel.FullDetailedInformation, "Принятие решения. Ошибка. " + (info != null ? $"Гнездо: {info.SocketNumber}" : "") + $"Результат: {result.IsSocketGood}", ex);
+                    DoMCLibLogger.Add(DoMCModuleControl.Logging.LoggerLevel.FullDetailedInformation, "Принятие решения. Ошибка. " + (logInfo != null ? $"Гнездо: {logInfo.SocketNumber}" : "") + $"Результат: {result.IsSocketGood}", ex);
                 }
                 return result;
             }
