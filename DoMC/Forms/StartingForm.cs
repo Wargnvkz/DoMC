@@ -15,6 +15,8 @@ namespace WorkshopEquipmentData
         public StartingForm()
         {
             InitializeComponent();
+            BringToFront();
+
         }
 
         private void StartingForm_Paint(object sender, PaintEventArgs e)

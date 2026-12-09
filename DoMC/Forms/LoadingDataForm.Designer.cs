@@ -50,13 +50,11 @@
             BackColor = Color.FromArgb(224, 255, 240);
             ClientSize = new Size(901, 203);
             Controls.Add(label1);
-            FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(4, 3, 4, 3);
             Name = "LoadingDataForm";
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterScreen;
             Text = "StartingForm";
-            TopMost = true;
             Paint += StartingForm_Paint;
             ResumeLayout(false);
         }

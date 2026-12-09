@@ -109,6 +109,7 @@ namespace DoMCLib.DB
         }
         public void StopBackgroundIndexer()
         {
+            if (renewCancelationTockenSource == null || renewCancelationTockenSource.IsCancellationRequested) return;
             renewCancelationTockenSource?.Cancel();
         }
 

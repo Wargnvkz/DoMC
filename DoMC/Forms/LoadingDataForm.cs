@@ -15,6 +15,7 @@ namespace WorkshopEquipmentData
         public LoadingDataForm()
         {
             InitializeComponent();
+            BringToFront();
         }
 
         private void StartingForm_Paint(object sender, PaintEventArgs e)

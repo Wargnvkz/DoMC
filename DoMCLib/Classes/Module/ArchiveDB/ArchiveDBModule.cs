@@ -98,7 +98,11 @@ namespace DoMCLib.Classes.Module.ArchiveDB
             }
             catch (TaskCanceledException) { }
             WorkingLog.Add(LoggerLevel.Critical, "Освобождение ресурсов хранилища");
-            Storage.Dispose();
+            try
+            {
+                Storage?.Dispose();
+            }
+            catch { }
             Storage = null;
             IsStarted = false;
         }
