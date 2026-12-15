@@ -401,6 +401,7 @@ namespace DoMC
             WorkingLog.Add(LoggerLevel.Critical, "Остановливаем работу");
             await WorkingProcessController.StopAsync();
             Context.WorkingState.IsRunning = false;
+            MenuEnableSwitch(true);
 
         }
         private async Task StartWorkingProcess()
@@ -416,12 +417,21 @@ namespace DoMC
             {
                 await StartFailed();
                 Context.WorkingState.IsRunning = false;
+                MenuEnableSwitch(true);
             }
             else
             {
                 Context.WorkingState.IsRunning = true;
+                MenuEnableSwitch(false);
             }
 
+        }
+
+        private void MenuEnableSwitch(bool enable)
+        {
+            miLoadStandard.Enabled = enable;
+            miCreateNewStandard.Enabled = enable;
+            tsmiLogsArchive.Enabled = enable;
         }
 
 

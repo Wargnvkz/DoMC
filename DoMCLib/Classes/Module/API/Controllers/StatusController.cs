@@ -53,6 +53,54 @@ namespace DoMCLib.Classes.Module.API.Controllers
 
             return Ok();
         }
+
+
+        // мониторинг для zabix
+        [HttpGet("monitoring")] // GET /api/status/monitoring
+        public IActionResult GetMonitoring()
+        {
+            var ws = _getContext().WorkingState;
+            var errors = ws.EquipmentErrors?.ToArray() ?? Array.Empty<string>();
+
+            var state = GetState(ws);
+
+            return Ok(new
+            {
+                stateCode = (int)state,
+                state = state.ToString(),
+                stopReason = ws.LastStopReason?.ToString(),
+                errorText = string.Join("; ", errors),
+                cycleDuration = ws.CycleDuration,
+                totalDefectCycles = ws.TotalDefectCycles,
+                boxDefectCycles = ws.CurrentBoxDefectCycles,
+                ccdFails = ws.CCDCardsFails?.Count ?? 0,
+                ledFails = ws.LEDCCDFails?.Count ?? 0
+            });
+        }
+        private static PmkState GetState(WorkingState ws)
+        {
+            if (ws.IsRunning)
+            {
+                bool hasErrors = ws.EquipmentErrors?.Count > 0
+                              || ws.CCDCardsFails?.Count > 0
+                              || ws.LEDCCDFails?.Count > 0;
+
+                return hasErrors ? PmkState.WorkingWithErrors : PmkState.Working;
+            }
+
+            return ws.LastStopReason switch
+            {
+                null or StopReason.Manual => PmkState.Stopped,
+                _ => PmkState.Failed
+            };
+        }
+        public enum PmkState
+        {
+            Stopped = 0,           // стоит: после запуска или остановлена вручную
+            Working = 1,           // работает
+            WorkingWithErrors = 2, // работает, но есть ошибки
+            Failed = 3             // остановилась из-за ошибки
+        }
     }
 
     [Route("api/[controller]")] // Маршрут: /api/control
